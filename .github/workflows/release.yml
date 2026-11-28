@@ -1,0 +1,70 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: The tag names the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python -c 'import sys; sys.path.insert(0, "src"); import litellm_openai_siwc as p; print(p.__version__)')
+          test "v$version" = "$TAG" || { echo "tag $TAG does not match version $version" >&2; exit 1; }
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+      - name: Integration test (LiteLLM 1.108.11)
+        run: tests/integration/run.sh ghcr.io/berriai/litellm@sha256:95253c31752cc3efc6c60f7e1a0ec064ede73ba48c19cc466a8af71e7fec48a7
+
+  release:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write        # create the GitHub release
+      id-token: write        # build provenance attestation (Sigstore)
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build sdist and wheel (flit_core pinned by hash, no build isolation)
+        run: |
+          python -m pip install --quiet --no-deps --require-hashes -r ci/requirements-build.txt
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) python ci/build.py dist
+      - name: SHA256 checksums
+        working-directory: dist
+        run: |
+          sha256sum -- *.tar.gz *.whl > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.whl
+      - name: GitHub release with the archives and checksums (no PyPI)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python ci/build.py --notes "${TAG#v}" > notes.md
+          printf '\n\nVerify: `sha256sum --check SHA256SUMS`, or `gh attestation verify <file> --repo %s`.\n' \
+            "$GITHUB_REPOSITORY" >> notes.md
+          gh release create "$TAG" dist/*.tar.gz dist/*.whl dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md --verify-tag

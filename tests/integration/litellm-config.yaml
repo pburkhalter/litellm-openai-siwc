@@ -1,0 +1,30 @@
+# LiteLLM proxy config of the integration test (tests/integration/run.sh): the openai_siwc provider against the
+# stub upstream on 127.0.0.1:18080 (siwc-config.json). No master key, no database.
+litellm_settings:
+  drop_params: true
+  turn_off_message_logging: true
+  custom_provider_map:
+    - provider: openai_siwc
+      custom_handler: litellm_openai_siwc.provider.handler
+
+router_settings:
+  num_retries: 0          # a usage-limit 429 must not be retried against the plan
+
+model_list:
+  - model_name: siwc-fast
+    litellm_params:
+      model: openai_siwc/fast
+      max_retries: 0
+  - model_name: siwc-limit
+    litellm_params:
+      model: openai_siwc/limited
+      max_retries: 0
+  - model_name: siwc-effort
+    litellm_params:
+      model: openai_siwc/fast
+      max_retries: 0
+      allowed_openai_params: ["reasoning_effort", "response_format"]
+  - model_name: siwc-web
+    litellm_params:
+      model: openai_siwc/web
+      max_retries: 0

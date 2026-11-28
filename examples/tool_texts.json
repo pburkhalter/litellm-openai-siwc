@@ -1,0 +1,16 @@
+{
+  "_about": "Short tool texts for one alias (models.<alias>.tool_texts). Each key is a function tool name as the model sees it (LiteLLM names MCP tools <server>-<tool>). description replaces the tool's own text, params replaces parameter descriptions, omit drops optional parameters (required ones always stay). The entry web_search is the text the hosted web search is ranked under when tool_select.defer_web_search is on.",
+
+  "calendar-list_events": {
+    "description": "List calendar events between two dates. For questions like 'What is on tomorrow?'.",
+    "params": {"start": "first day, YYYY-MM-DD", "end": "last day, YYYY-MM-DD"},
+    "omit": ["page_token", "page_size", "show_deleted"]
+  },
+  "notes-search": {
+    "description": "Search the household notes (devices, routines, contacts). Read a hit in full with notes-read.",
+    "params": {"query": "a few search words"}
+  },
+  "web_search": {
+    "description": "Search the web for current or public information: weather, news, opening hours, prices."
+  }
+}

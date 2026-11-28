@@ -1,0 +1,23 @@
+{
+  "_about": "Configuration of litellm-openai-siwc (OPENAI_SIWC_CONFIG points here). No secrets in this file. Model slugs come from GET /v1/models of your account; the login CLI lists them.",
+
+  "credentials": "/data/credentials.json",
+  "refresh": true,
+
+  "models": {
+    "fast": {"model": "gpt-6.2-sol", "reasoning_effort": "low"},
+    "strong": {"model": "gpt-6.2-sol", "reasoning_effort": "high"},
+    "assistant": {
+      "model": "gpt-6.2-sol",
+      "reasoning_effort": "low",
+      "web_search": {"user_location": {"type": "approximate", "country": "US", "timezone": "America/New_York"}},
+      "tool_texts": "tool_texts.json",
+      "tool_select": {"mode": "all", "top_k": 5, "defer_web_search": true,
+                      "exclude_with_web_search": ["calendar-create_event"]}
+    }
+  },
+
+  "embedding": {"url": "http://embeddings:8080/v1/embeddings", "model": "my-embedding-model"},
+
+  "notify": {"webhook_url": "https://hooks.example.org/litellm-openai-siwc", "every_s": 21600}
+}

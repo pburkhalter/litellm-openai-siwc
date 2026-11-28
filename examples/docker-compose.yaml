@@ -1,0 +1,27 @@
+# The official LiteLLM image with litellm-openai-siwc mounted next to it (no image build, no pip install).
+#
+#   1. Download the sdist of a release next to this file, check it against SHA256SUMS and unpack it
+#      (tar -xzf litellm_openai_siwc-0.1.0.tar.gz), so that ./litellm_openai_siwc-0.1.0/src/litellm_openai_siwc exists.
+#   2. Sign in once on a machine with a browser and copy the credential file to ./data/credentials.json
+#      (see README, "Sign in"); the container keeps it fresh from then on.
+#   3. docker compose up -d
+services:
+  litellm:
+    # pin the image by digest; this is v1.108.11 (see README, "Compatibility")
+    image: ghcr.io/berriai/litellm@sha256:95253c31752cc3efc6c60f7e1a0ec064ede73ba48c19cc466a8af71e7fec48a7
+    command: ["--config", "/config/litellm-config.yaml", "--port", "4000", "--num_workers", "1"]
+    environment:
+      PYTHONPATH: /opt/openai-siwc
+      OPENAI_SIWC_CONFIG: /config/openai-siwc.json
+      OPENAI_SIWC_CREDENTIALS: /data/credentials.json
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set a master key}
+      # optional notice channels when the sign-in is lost
+      # OPENAI_SIWC_WEBHOOK_TOKEN: ${OPENAI_SIWC_WEBHOOK_TOKEN}
+      # OPENAI_SIWC_PUSHOVER_TOKEN: ${OPENAI_SIWC_PUSHOVER_TOKEN}
+      # OPENAI_SIWC_PUSHOVER_USER: ${OPENAI_SIWC_PUSHOVER_USER}
+    volumes:
+      - ./litellm_openai_siwc-0.1.0/src/litellm_openai_siwc:/opt/openai-siwc/litellm_openai_siwc:ro
+      - ./config:/config:ro              # litellm-config.yaml, openai-siwc.json, tool_texts.json
+      - ./data:/data                     # credentials.json (0600); must be writable for the refresh
+    ports:
+      - "127.0.0.1:4000:4000"

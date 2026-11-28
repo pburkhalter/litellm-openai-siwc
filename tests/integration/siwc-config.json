@@ -1,0 +1,12 @@
+{
+  "_about": "litellm-openai-siwc config of the integration test: the stub on loopback stands in for api.openai.com and auth.openai.com.",
+  "credentials": "/tmp/siwc/credentials.json",
+  "api_base": "http://127.0.0.1:18080/v1",
+  "auth_base": "http://127.0.0.1:18080",
+  "timeout_s": 30,
+  "models": {
+    "fast": {"model": "stub-fast", "reasoning_effort": "low"},
+    "limited": "stub-limit",
+    "web": {"model": "stub-fast", "web_search": {"user_location": {"type": "approximate", "country": "US"}}}
+  }
+}

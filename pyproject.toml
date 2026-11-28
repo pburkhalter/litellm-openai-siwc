@@ -1,0 +1,64 @@
+[build-system]
+requires = ["flit_core>=3.12,<5"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "litellm-openai-siwc"
+dynamic = ["version"]
+description = "Use a ChatGPT plan from LiteLLM through OpenAI's Sign in with ChatGPT token sharing (unofficial)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Patrik Burkhalter" }]
+keywords = ["litellm", "openai", "chatgpt", "oauth", "responses-api", "llm-gateway"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: Proxy Servers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# no runtime dependencies: the standard library only
+dependencies = []
+
+[project.optional-dependencies]
+# only the provider module imports LiteLLM; normally it runs inside the official LiteLLM image instead
+litellm = ["litellm>=1.108.11"]
+
+[project.urls]
+Homepage = "https://github.com/pburkhalter/litellm-openai-siwc"
+Issues = "https://github.com/pburkhalter/litellm-openai-siwc/issues"
+Changelog = "https://github.com/pburkhalter/litellm-openai-siwc/blob/main/CHANGELOG.md"
+
+[project.scripts]
+litellm-openai-siwc-login = "litellm_openai_siwc.login:main"
+litellm-openai-siwc-server = "litellm_openai_siwc.server:main"
+
+[tool.flit.module]
+name = "litellm_openai_siwc"
+
+[tool.flit.sdist]
+include = ["tests/", "examples/", "CHANGELOG.md", "SECURITY.md"]
+exclude = ["**/__pycache__"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "RUF"]
+ignore = [
+    "S310",   # urllib.urlopen with configured URLs is the point of this package
+    "S603",   # subprocess in tests only
+    "S607",
+    "RUF001", "RUF002", "RUF003",  # typographic characters in strings and comments
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S104", "S105", "S106", "S107", "S108", "S311", "B011", "BLE001", "RUF005", "RUF012", "RUF015"]

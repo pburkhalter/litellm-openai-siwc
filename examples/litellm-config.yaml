@@ -1,0 +1,30 @@
+# LiteLLM proxy config with the openai_siwc provider. The package must be importable by LiteLLM
+# (pip install, or PYTHONPATH pointing at a directory that holds litellm_openai_siwc/), and
+# OPENAI_SIWC_CONFIG points at the JSON config (openai-siwc.json). Start LiteLLM with --num_workers 1:
+# each worker would be a refresher of its own.
+litellm_settings:
+  drop_params: true
+  custom_provider_map:
+    - provider: openai_siwc
+      custom_handler: litellm_openai_siwc.provider.handler
+
+router_settings:
+  # LiteLLM's router retries failed calls by default; a usage-limit 429 from the plan must not be retried
+  # ("pause new plan-based requests"). Use fallbacks to another model instead.
+  num_retries: 0
+
+model_list:
+  - model_name: chatgpt-fast
+    litellm_params:
+      model: openai_siwc/fast            # an alias of openai-siwc.json
+      max_retries: 0                     # the route's errors are final; let LiteLLM's fallbacks decide
+  - model_name: chatgpt-assistant
+    litellm_params:
+      model: openai_siwc/assistant
+      max_retries: 0
+      # without this LiteLLM drops a client's reasoning effort and the alias's default applies
+      allowed_openai_params: ["reasoning_effort"]
+  - model_name: chatgpt-any
+    litellm_params:
+      model: openai_siwc/gpt-6.2-sol     # not an alias: passed on as the model slug
+      max_retries: 0

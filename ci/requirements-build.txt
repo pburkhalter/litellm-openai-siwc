@@ -1,0 +1,4 @@
+# the build backend, pinned by hash (pure Python, no dependencies); ci/build.py builds without isolation:
+#   python -m pip install --no-deps --require-hashes -r ci/requirements-build.txt
+flit_core==4.2.0 \
+    --hash=sha256:2bee22dc8ba89c2e35b4e1ad575e596aac945c85672dd8f3cad21b629036e044
