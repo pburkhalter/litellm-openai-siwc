@@ -110,7 +110,8 @@ pip install https://github.com/pburkhalter/litellm-openai-siwc/releases/download
 pip install "git+https://github.com/pburkhalter/litellm-openai-siwc@v0.1.0"
 ```
 
-There are no PyPI releases.
+pip also installs the commands `litellm-openai-siwc-login` and `litellm-openai-siwc-server` (the same as
+`python -m litellm_openai_siwc.login` and `.server`). There are no PyPI releases.
 
 ## Sign in
 

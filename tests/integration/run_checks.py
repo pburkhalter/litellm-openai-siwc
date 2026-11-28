@@ -188,8 +188,8 @@ class Proxy(unittest.TestCase):
         self.assertEqual(after - before, 2)            # one upstream call per request: no retries on the plan
 
     def test_10_client_parameters(self):
-        """What reaches the route of a client's reasoning effort and response format, with and without
-        allowed_openai_params (siwc-effort has it, siwc-fast not)."""
+        # what reaches the route of a client's reasoning effort and response format, with and without
+        # allowed_openai_params (siwc-effort has it, siwc-fast not)
         schema = {"type": "json_schema", "json_schema": {"name": "out", "schema": {"type": "object"}}}
         seen = {}
         for model in ("siwc-fast", "siwc-effort"):
